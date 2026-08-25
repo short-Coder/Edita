@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scratch Paint Editor Standalone</title>
+    <!-- スタイルシートの読み込み -->
+    <link rel="stylesheet" href="https://jsdelivr.net">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f0f4ff;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+        #editor-root {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="editor-root"></div>
+
+    <!-- 依存コアライブラリ（安定バージョン） -->
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com"></script>
+    
+    <!-- 国際化（多言語対応）に必要なライブラリ -->
+    <script src="https://unpkg.com"></script>
+
+    <!-- ブラウザ直接読み込み対応のScratchPaintオブジェクト -->
+    <script src="https://jsdelivr.net"></script>
+
+    <script>
+        // 1. エディタが内部で要求するReduxのReducerを統合する
+        const paintReducer = ScratchPaint.reducer;
+        
+        // 言語（ロケール）の状態を管理する単純なReducerを用意
+        const locReducer = function(state = { locale: 'ja' }, action) {
+            return state;
+        };
+
+        const rootReducer = Redux.combineReducers({
+            scratchPaint: paintReducer,
+            locales: locReducer
+        });
+
+        // 2. Reduxストアを作成
+        const store = Redux.createStore(rootReducer);
+
+        // 3. ScratchPaintコンポーネントを取得
+        const PaintEditorComponent = ScratchPaint.default;
+
+        // 4. アプリケーションのレンダリング
+        // 落ちる原因だった「IntlProvider（多言語対応の枠組み）」で全体を包み込みます
+        ReactDOM.render(
+            React.createElement(
+                ReactRedux.Provider,
+                { store: store },
+                React.createElement(
+                    ReactIntl.IntlProvider,
+                    { locale: 'ja', messages: {} },
+                    React.createElement(PaintEditorComponent, {
+                        onUpdateImage: function(image) { 
+                            console.log('画像が更新されました:', image); 
+                        }
+                    })
+                )
+            ),
+            document.getElementById('editor-root')
+        );
+    </script>
+</body>
+</html>
